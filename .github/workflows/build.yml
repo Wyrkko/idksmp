@@ -14,19 +14,26 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  PROJECT_DIR: soulsteal-smp   # folder containing settings.gradle.kts
-
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # needed to attach the jar to a release
-    defaults:
-      run:
-        working-directory: ${{ env.PROJECT_DIR }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Locate Gradle project
+        id: locate
+        run: |
+          f=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)
+          if [ -z "$f" ]; then
+            echo "No settings.gradle.kts found. Repo contents:"
+            find . -not -path './.git/*' | head -50
+            exit 1
+          fi
+          dir=$(dirname "$f")
+          echo "Found project in: $dir"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         with:
@@ -36,16 +43,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
-          build-root-directory: ${{ env.PROJECT_DIR }}
+          build-root-directory: ${{ steps.locate.outputs.dir }}
 
       - name: Build and test
+        working-directory: ${{ steps.locate.outputs.dir }}
         run: gradle build --no-daemon --stacktrace
 
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
           name: SoulSteal
-          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          path: ${{ steps.locate.outputs.dir }}/build/libs/*.jar
           if-no-files-found: error
 
       - name: Upload test reports
@@ -53,11 +61,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
-          path: ${{ env.PROJECT_DIR }}/build/reports/tests/
+          path: ${{ steps.locate.outputs.dir }}/build/reports/tests/
 
       - name: Create release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          files: ${{ steps.locate.outputs.dir }}/build/libs/*.jar
           generate_release_notes: true
