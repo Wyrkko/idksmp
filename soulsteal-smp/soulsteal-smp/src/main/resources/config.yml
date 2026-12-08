@@ -1,0 +1,49 @@
+# SoulSteal tuning knobs (GDD section 8.2). Reload with /soulsadmin reload.
+fragments-per-soul: 5
+start-souls: 10
+
+soul-gap:
+  threshold: 10            # gap at which bullying / Giant Slayer rules apply
+  bully-fragments: 2       # fragments moved when killer is 10+ souls above victim
+  giant-slayer-bonus: 3    # server-created fragments for a Giant Slayer kill
+  giant-slayer-daily-cap: 4
+  purge-reward: 3          # server-created fragments for killing a Corrupted/Damned player
+  purge-daily-cap: 3
+
+combat:
+  tag-seconds: 30
+  kill-on-logout: true     # logging out while tagged kills you, credited to the last attacker
+
+ward:
+  respawn-seconds: 180
+  bully-seconds: 600
+  anchored-extra-seconds: 120   # extra ward for Stable players who lose a soul
+
+protections:
+  newcomer-hours: 3        # playtime before a player can be soul-stolen
+  threshold-hours: 24      # Threshold Shield at 0 souls
+  shroud-hours: 24         # Descent Shroud on entering the Void
+  shroud-cooldown-days: 7
+
+pair:
+  cooldown-hours: 6        # one transfer per pair per 6h
+  max-per-day: 2           # two per pair per 24h, counted in both directions
+  block-same-ip: true      # accounts on the same IP cannot transfer souls
+
+upkeep:
+  overlord-grace-hours: 48 # Overlords lose 1 Fragment/day without a kill in this window
+  void-grace-hours: 72     # Void players drift 1 Fragment/day without a kill in this window
+  interval-hours: 24
+
+void:
+  entry-blight: 8
+  floor-souls: -10         # Erasure (-11) is not built yet, so souls stop here
+
+passives:
+  last-stand-cooldown-seconds: 600
+  second-breath-cooldown-seconds: 600
+
+beacon:
+  enabled: true            # Hunted: Overlord beacon pulses in chat
+  interval-minutes: 10
+  blur-blocks: 200

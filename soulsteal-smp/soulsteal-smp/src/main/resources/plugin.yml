@@ -1,0 +1,20 @@
+name: SoulSteal
+version: 0.1.0
+main: com.soulsteal.SoulStealPlugin
+api-version: '1.21'
+description: Soul-based competitive SMP progression (Ascendant and Void paths).
+commands:
+  souls:
+    description: Show souls, tier and protections, or the leaderboard
+    usage: /souls [player|top]
+  crossroads:
+    description: Choose your path at exactly 0 souls
+    usage: /crossroads <redemption|descent|linger>
+  soulsadmin:
+    description: SoulSteal admin tools
+    usage: /soulsadmin <set|give|ledger|reverse|reload>
+    permission: soulsteal.admin
+permissions:
+  soulsteal.admin:
+    description: Use /soulsadmin
+    default: op
